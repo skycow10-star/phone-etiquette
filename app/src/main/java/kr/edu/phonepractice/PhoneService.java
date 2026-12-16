@@ -30,7 +30,7 @@ public class PhoneService extends Service {
             NotificationChannel ch = new NotificationChannel(CH, "전화 연습", NotificationManager.IMPORTANCE_LOW);
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(this, PhoneActivity.class);
+        Intent open = new Intent(this, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);

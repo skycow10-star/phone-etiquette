@@ -36,6 +36,7 @@ public class AudioEngine {
     private volatile int mode = MODE_NONE;
     private volatile boolean speaker;
     private volatile boolean closed;
+    private volatile boolean muted;
 
     private final ArrayBlockingQueue<byte[]> playQ = new ArrayBlockingQueue<>(12);
     private final ArrayBlockingQueue<byte[]> recQ = new ArrayBlockingQueue<>(50);
@@ -78,6 +79,10 @@ public class AudioEngine {
             clearSpeaker();
         }
     }
+
+    public void setMuted(boolean m) { muted = m; }
+
+    public boolean isMuted() { return muted; }
 
     public boolean isSpeaker() { return speaker; }
 
@@ -155,6 +160,7 @@ public class AudioEngine {
                     got += n;
                 }
                 if (got < FRAME_BYTES) continue;
+                if (muted) java.util.Arrays.fill(frame, (byte) 0);
                 byte[] pkt = new byte[FRAME_BYTES + 1];
                 pkt[0] = 'A';
                 System.arraycopy(frame, 0, pkt, 1, FRAME_BYTES);

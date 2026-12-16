@@ -82,6 +82,45 @@ public class Sounds {
         try { if (tone != null) tone.stopTone(); } catch (Exception ignored) { }
     }
 
+    private boolean dialTone;
+
+    public void startDialTone() {
+        if (dialTone || tone == null) return;
+        dialTone = true;
+        try { tone.startTone(ToneGenerator.TONE_SUP_DIAL); } catch (Exception ignored) { }
+    }
+
+    public void stopDialTone() {
+        if (!dialTone) return;
+        dialTone = false;
+        try { if (tone != null) tone.stopTone(); } catch (Exception ignored) { }
+    }
+
+    /** 키패드 누를 때 나는 소리. */
+    public void key(char k) {
+        if (tone == null) return;
+        int t;
+        switch (k) {
+            case '0': t = ToneGenerator.TONE_DTMF_0; break;
+            case '1': t = ToneGenerator.TONE_DTMF_1; break;
+            case '2': t = ToneGenerator.TONE_DTMF_2; break;
+            case '3': t = ToneGenerator.TONE_DTMF_3; break;
+            case '4': t = ToneGenerator.TONE_DTMF_4; break;
+            case '5': t = ToneGenerator.TONE_DTMF_5; break;
+            case '6': t = ToneGenerator.TONE_DTMF_6; break;
+            case '7': t = ToneGenerator.TONE_DTMF_7; break;
+            case '8': t = ToneGenerator.TONE_DTMF_8; break;
+            case '9': t = ToneGenerator.TONE_DTMF_9; break;
+            case '*': t = ToneGenerator.TONE_DTMF_S; break;
+            case '#': t = ToneGenerator.TONE_DTMF_P; break;
+            default: return;
+        }
+        try {
+            if (dialTone) { tone.stopTone(); dialTone = false; }
+            tone.startTone(t, 120);
+        } catch (Exception ignored) { }
+    }
+
     public void busy() {
         if (tone == null) return;
         try { tone.startTone(ToneGenerator.TONE_SUP_BUSY, 2500); } catch (Exception ignored) { }
@@ -98,6 +137,7 @@ public class Sounds {
     }
 
     public void release() {
+        stopDialTone();
         stopRing();
         stopRingback();
         try { if (tone != null) tone.release(); } catch (Exception ignored) { }
