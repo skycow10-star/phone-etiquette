@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -24,3 +28,17 @@ jobs:
         with:
           name: PhonePractice-apk
           path: PhonePractice.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: 전화 예절 연습 (빌드 ${{ github.run_number }})
+          body: 휴대폰에서 아래 PhonePractice.apk를 눌러 내려받아 설치하세요.
+          files: PhonePractice.apk
+          make_latest: true
+      - name: Save APK to apk branch
+        run: |
+          mkdir /tmp/apkrepo && cp PhonePractice.apk /tmp/apkrepo/ && cd /tmp/apkrepo
+          git init -q && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add PhonePractice.apk && git commit -qm "APK build ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" HEAD:apk
