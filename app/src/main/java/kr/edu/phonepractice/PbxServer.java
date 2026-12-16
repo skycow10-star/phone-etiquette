@@ -584,6 +584,10 @@ public class PbxServer {
                 exts.put(want, e);
             } else if (!ex.online()) {
                 e = ex;
+            } else if (ex.name.equals(name) && ex.conn != c) {
+                // 와이파이가 끊겼다 다시 붙은 같은 사람: 예전 연결을 정리하고 같은 번호를 준다.
+                disconnect(ex.conn);
+                e = ex;
             }
         }
         if (e == null) {
