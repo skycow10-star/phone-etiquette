@@ -378,10 +378,10 @@ public class PbxServer {
 
     private boolean busy(int n) { return !callsOf(n).isEmpty(); }
 
+    /** 걸 수 없는 이유. 자리 비움이어도 전화는 울린다 (동료가 당겨받을 수 있게). */
     private String unavailable(Ext t) {
         if (t == null) return "notfound";
         if (!t.online()) return "offline";
-        if (t.away) return "away";
         if (busy(t.num)) return "busy";
         return null;
     }
@@ -685,6 +685,7 @@ public class PbxServer {
             return;
         }
         Call c = newCall(x.num, to);
+        if (t.away) c.noteB = "자리 비움 중 · 동료가 당겨받을 수 있어요";
         if (viaFront) {
             c.viaFrontDesk = true;
             c.noteB = "대표번호로 걸려 온 전화";
@@ -706,7 +707,7 @@ public class PbxServer {
     private boolean ringGroup(int caller, String group, String noteB, String noteA, int skip) {
         List<Ext> members = new ArrayList<>();
         for (Ext e : exts.values()) {
-            if (e.group.equals(group) && e.num != caller && e.num != skip && unavailable(e) == null) members.add(e);
+            if (e.group.equals(group) && e.num != caller && e.num != skip && !e.away && unavailable(e) == null) members.add(e);
         }
         if (members.isEmpty()) return false;
         int g = nextGroupId++;
@@ -848,7 +849,7 @@ public class PbxServer {
         int y = other(c, x.num);
         List<Ext> members = new ArrayList<>();
         for (Ext e : exts.values()) {
-            if (e.group.equals(group) && e.num != x.num && e.num != y && unavailable(e) == null) members.add(e);
+            if (e.group.equals(group) && e.num != x.num && e.num != y && !e.away && unavailable(e) == null) members.add(e);
         }
         if (members.isEmpty()) {
             event(x, "fail", "돌려주기 실패 - " + group + ": " + reasonText("nogroup") + " 통화는 그대로 유지됩니다.");
